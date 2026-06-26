@@ -1,0 +1,436 @@
+<html lang="zh" vid="0"><head vid="1">
+    <meta charset="UTF-8" vid="2">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" vid="3">
+    <title vid="4">Link Index — Split Layout</title>
+    <style vid="5">
+        :root {
+            --bg-peach: #243B55;
+            --bg-gray: #151F31;
+            --text-main: #FFFFFF;
+            --text-muted: rgba(255, 255, 255, 0.7);
+            --text-accent: #869FD0;
+            --radius-pill: 100px;
+            --transition: 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .serif-italic {
+            font-family: "Georgia", serif;
+            font-style: italic;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+        }
+
+        .sans-bold-condensed {
+            font-family: "Arial Narrow", sans-serif;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -0.01em;
+        }
+
+        .sans-regular {
+            font-family: "Inter", -apple-system, sans-serif;
+            font-weight: 400;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .halftone-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0.2;
+            background-image: radial-gradient(circle, currentColor 1px, transparent 1px);
+            background-size: 4px 4px;
+        }
+
+        .layout-container {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--bg-peach) 0%, var(--bg-gray) 100%);
+            position: relative;
+            z-index: 5;
+        }
+
+        
+        .sidebar {
+            padding: 3rem;
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .brand-pill {
+            border: 1px solid var(--text-main);
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-pill);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4rem;
+            width: fit-content;
+        }
+
+        .brand-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--text-main);
+            border-radius: 50%;
+        }
+
+        .category-list {
+            list-style: none;
+            flex-grow: 1;
+        }
+
+        .category-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .category-item:hover {
+            color: var(--text-accent);
+        }
+
+        /* —— 按源筛选：选中态（点击左栏源后高亮 + 左竖线） —— */
+        .category-item {
+            position: relative;
+        }
+        .category-item::before {
+            content: "";
+            position: absolute;
+            left: -1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 1.1rem;
+            background: var(--text-accent);
+            border-radius: 2px;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+        .category-item.active {
+            color: var(--text-accent);
+        }
+        .category-item.active .category-count {
+            opacity: 1;
+        }
+        .category-item.active::before {
+            opacity: 1;
+        }
+
+        /* brand-pill 作为"回到全部"入口；筛选中时 brand-dot 提亮暗示可点 */
+        .brand-pill {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .sidebar.filtered .brand-pill .brand-dot {
+            background: var(--text-accent);
+        }
+
+        .category-name {
+            font-size: 1.1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .category-count {
+            opacity: 0.5;
+            font-size: 0.8rem;
+        }
+
+        
+        .main-content {
+            padding: 3rem;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.2) transparent;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--text-main);
+        }
+
+        .article-row {
+            display: grid;
+            grid-template-columns: 120px 1fr 40px;
+            align-items: start;
+            padding: 2rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            text-decoration: none;
+            color: inherit;
+            transition: var(--transition);
+        }
+
+        .article-row:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .source-label {
+            opacity: 0.6;
+            padding-top: 0.5rem;
+        }
+
+        .article-body .title {
+            font-size: 2.8rem;
+            line-height: 1.1;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .article-body .meta {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .article-body .time {
+            opacity: 0.6;
+        }
+
+        .article-body .tag {
+            color: var(--text-accent);
+        }
+
+        .arrow-indicator {
+            padding-top: 1rem;
+            text-align: right;
+            font-size: 1.5rem;
+            opacity: 0.4;
+        }
+
+        .footer-social {
+            margin-top: 4rem;
+            text-align: right;
+        }
+
+        @media (max-width: 1024px) {
+            .layout-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                border-right: none;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+                height: auto;
+            }
+            .main-content {
+                height: auto;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body vid="6">
+
+    <div class="halftone-overlay" vid="7"></div>
+
+    <div class="layout-container" vid="8">
+        
+        <aside class="sidebar" vid="9">
+            <div class="top-section" vid="10">
+                <div class="brand-pill" vid="11">
+                    <div class="brand-dot" vid="12"></div>
+                    <span class="sans-regular" vid="13">Index / Directory</span>
+                </div>
+                
+                <nav class="category-list" vid="14">
+                    <div class="category-item" vid="15">
+                        <span class="category-name serif-italic" vid="16">Bloomberg</span>
+                        <span class="category-count sans-regular" vid="17">04</span>
+                    </div>
+                    <div class="category-item" vid="18">
+                        <span class="category-name serif-italic" vid="19">Reuters</span>
+                        <span class="category-count sans-regular" vid="20">12</span>
+                    </div>
+                    <div class="category-item" vid="21">
+                        <span class="category-name serif-italic" vid="22">Archive</span>
+                        <span class="category-count sans-regular" vid="23">08</span>
+                    </div>
+                    <div class="category-item" vid="24">
+                        <span class="category-name serif-italic" vid="25">Foundry</span>
+                        <span class="category-count sans-regular" vid="26">03</span>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="bottom-section" vid="27">
+                <p class="sans-regular" style="opacity: 0.5;" vid="28">Update Frequency: 15m</p>
+            </div>
+        </aside>
+
+        
+        <main class="main-content" vid="29">
+            <header class="content-header" vid="30">
+                <span class="sans-regular" vid="31">Recent Feed</span>
+                <span class="sans-regular" vid="32">Updated: 14:32, Nov 20</span>
+            </header>
+
+            <div class="feed-list" vid="33">
+                
+                <a href="#" class="article-row" vid="34">
+                    <div class="source-label sans-regular" vid="35">Bloomberg</div>
+                    <div class="article-body" vid="36">
+                        <span class="title serif-italic" vid="37">Typeface Gallery</span>
+                        <div class="meta" vid="38">
+                            <span class="time sans-regular" vid="39">14:32</span>
+                            <span class="tag sans-bold-condensed" vid="40">Foundry Specimen</span>
+                        </div>
+                    </div>
+                    <div class="arrow-indicator" vid="41">→</div>
+                </a>
+
+                
+                <a href="#" class="article-row" vid="42">
+                    <div class="source-label sans-regular" vid="43">Reuters</div>
+                    <div class="article-body" vid="44">
+                        <span class="title serif-italic" vid="45">Nightclub Hide</span>
+                        <div class="meta" vid="46">
+                            <span class="time sans-regular" vid="47">14:28</span>
+                            <span class="tag sans-bold-condensed" vid="48">Electronic Soundsystem</span>
+                        </div>
+                    </div>
+                    <div class="arrow-indicator" vid="49">→</div>
+                </a>
+
+                
+                <a href="#" class="article-row" vid="50">
+                    <div class="source-label sans-regular" vid="51">Reuters</div>
+                    <div class="article-body" vid="52">
+                        <span class="title serif-italic" vid="53">Archive 2019</span>
+                        <div class="meta" vid="54">
+                            <span class="time sans-regular" vid="55">14:15</span>
+                            <span class="tag sans-bold-condensed" vid="56">Christchurch Event</span>
+                        </div>
+                    </div>
+                    <div class="arrow-indicator" vid="57">→</div>
+                </a>
+
+                
+                <a href="#" class="article-row" vid="58">
+                    <div class="source-label sans-regular" vid="59">Bloomberg</div>
+                    <div class="article-body" vid="60">
+                        <span class="title serif-italic" vid="61">Documentation</span>
+                        <div class="meta" vid="62">
+                            <span class="time sans-regular" vid="63">14:05</span>
+                            <span class="tag sans-bold-condensed" vid="64">Internal Guidelines</span>
+                        </div>
+                    </div>
+                    <div class="arrow-indicator" vid="65">→</div>
+                </a>
+            </div>
+
+            <footer class="footer-social" vid="66">
+                <p class="sans-regular" style="opacity: 0.6; margin-bottom: 0.5rem;" vid="67">Social</p>
+                <p class="serif-italic" style="font-size: 1.2rem;" vid="68">@yuna_lesca</p>
+            </footer>
+        </main>
+    </div>
+
+    <script vid="69">
+        document.addEventListener('mousemove', (e) => {
+            const halftone = document.querySelector('.halftone-overlay');
+            const x = e.clientX / window.innerWidth;
+            const y = e.clientY / window.innerHeight;
+            halftone.style.backgroundPosition = `${x * 8}px ${y * 8}px`;
+        });
+
+        // —— 按源筛选：点击左栏某源 → 右侧只显示该源；单选，再点 / 点 brand-pill 回全部 ——
+        (function () {
+            const items = document.querySelectorAll('.category-item[data-source]');
+            const rows = document.querySelectorAll('.article-row[data-source]');
+            const brandPill = document.getElementById('brand-pill');
+            const feedTitle = document.getElementById('feed-title');
+            const feedMeta = document.getElementById('feed-meta');
+            const feedEmpty = document.getElementById('feed-empty');
+            const sidebar = document.querySelector('.sidebar');
+            if (!items.length || !rows.length) return;
+
+            const total = (feedMeta && parseInt(feedMeta.dataset.total, 10)) || rows.length;
+            const updated = feedMeta ? feedMeta.dataset.updated : '';
+            const defaultTitle = (feedTitle && feedTitle.dataset.default) || '';
+
+            function renderMeta(shown) {
+                if (!feedMeta) return;
+                feedMeta.textContent = shown == null
+                    ? `共 ${total} 篇 · ${updated}`
+                    : `${shown} / ${total} 篇 · ${updated}`;
+            }
+            function setTitle(cn, en) {
+                if (!feedTitle) return;
+                feedTitle.textContent = cn == null
+                    ? defaultTitle
+                    : `${cn} · ${en} · 最新动态`;
+            }
+            function clearAll() {
+                items.forEach(it => it.classList.remove('active'));
+                rows.forEach(r => { r.style.display = ''; });
+                if (feedEmpty) feedEmpty.style.display = 'none';
+                setTitle(null);
+                renderMeta(null);
+                if (sidebar) sidebar.classList.remove('filtered');
+            }
+            function select(item) {
+                const key = item.dataset.source;
+                const cn = item.dataset.nameCn || key;
+                const en = item.dataset.nameEn || key.toUpperCase();
+                items.forEach(it => it.classList.toggle('active', it === item));
+                let shown = 0;
+                rows.forEach(r => {
+                    const match = r.dataset.source === key;
+                    r.style.display = match ? '' : 'none';
+                    if (match) shown++;
+                });
+                if (feedEmpty) feedEmpty.style.display = shown === 0 ? '' : 'none';
+                setTitle(cn, en);
+                renderMeta(shown);
+                if (sidebar) sidebar.classList.add('filtered');
+            }
+            function activate(item) {
+                if (item.classList.contains('active')) clearAll();
+                else select(item);
+            }
+            items.forEach(it => {
+                it.addEventListener('click', () => activate(it));
+                it.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); activate(it); }
+                });
+            });
+            if (brandPill) {
+                const back = () => clearAll();
+                brandPill.addEventListener('click', back);
+                brandPill.addEventListener('keydown', e => {
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); back(); }
+                });
+            }
+        })();
+    </script>
+</body></html>

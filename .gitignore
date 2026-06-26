@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+
+# JetBrains IDE
+.idea/
+
+# Claude Code 本地设置（含本地权限，不提交）
+.claude/
+
+# GitHub Pages 部署产物（由 Actions 每次重建，不入库）
+dist/

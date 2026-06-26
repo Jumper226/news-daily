@@ -1,0 +1,57 @@
+name: 更新每日新闻
+
+# 北京时间 07:05 / 15:05 / 21:05 自动触发（GitHub cron 为 UTC，已 +8 换算）
+# 微偏移到 :05 避开整点全球拥挤；另支持手动触发
+on:
+  schedule:
+    - cron: '5 23 * * *'   # UTC 23:05 → 北京时间 07:05
+    - cron: '5 7 * * *'    # UTC 07:05 → 北京时间 15:05
+    - cron: '5 13 * * *'   # UTC 13:05 → 北京时间 21:05
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write   # deploy-pages 所需
+
+# 同一时刻只允许一个 run，新 run 排队、不取消正在部署的旧 run
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 抓取新闻 + 翻译标题
+        run: python fetch_news.py
+        env:
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+
+      - name: 生成 HTML（按小时归档 + Pages 入口）
+        run: python build_html.py
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
