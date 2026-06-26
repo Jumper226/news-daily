@@ -4,7 +4,7 @@
 
 ## 线上页面
 
-- **GitHub Pages**：`https://<你的用户名>.github.io/news-daily/`，每天北京时间 07:05 / 15:05 / 21:05 自动更新（展示最新一期）。
+- **GitHub Pages**：<https://jumper226.github.io/news-daily/>，每天北京时间 07:05 / 15:05 / 21:05 自动更新（展示最新一期）。
 
 ## 数据文件
 
